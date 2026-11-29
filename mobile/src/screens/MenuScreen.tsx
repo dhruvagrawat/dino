@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PixelSprite } from '../components/PixelSprite';
 import { PointsBadge } from '../components/PointsBadge';
 import {
@@ -9,7 +9,6 @@ import {
   PIXEL,
   RUNNERS,
   SHADOW_SM,
-  SITE_URL,
   SKINS,
   UI,
   glow,
@@ -25,9 +24,11 @@ const COMPACT = Dimensions.get('window').height < 720;
 interface Props {
   profile: Profile;
   onNavigate: (s: Screen) => void;
+  daily: { day: number; reward: number } | null;
+  onClaimDaily: () => void;
 }
 
-export function MenuScreen({ profile, onNavigate }: Props) {
+export function MenuScreen({ profile, onNavigate, daily, onClaimDaily }: Props) {
   const runner = runnerById(profile.selectedRunner);
   const skin = skinById(profile.selectedSkin);
   const mode = modeById(profile.selectedMode);
@@ -66,8 +67,20 @@ export function MenuScreen({ profile, onNavigate }: Props) {
           {APP_NAME.slice(0, 4)}
           <Text style={{ color: UI.cyan }}>{APP_NAME.slice(4)}</Text>
         </Text>
-        <PointsBadge points={profile.points} />
+        <View style={styles.headerRight}>
+          <PointsBadge points={profile.points} />
+          <Pressable style={styles.gear} hitSlop={10} onPress={() => onNavigate('settings')}>
+            <Text style={[styles.gearText, FONT]}>⚙</Text>
+          </Pressable>
+        </View>
       </View>
+
+      {daily && (
+        <Pressable style={({ pressed }) => [styles.daily, glow(UI.gold), { opacity: pressed ? 0.85 : 1 }]} onPress={onClaimDaily}>
+          <Text style={[styles.dailyTitle, FONT]}>DAILY BONUS · DAY {daily.day}</Text>
+          <Text style={[styles.dailyCta, FONT]}>CLAIM ★ {daily.reward}</Text>
+        </Pressable>
+      )}
 
       <View style={styles.stage}>
         <Animated.View
@@ -95,7 +108,8 @@ export function MenuScreen({ profile, onNavigate }: Props) {
 
       <View style={styles.row}>
         <NavTile label="SHOP" sub="bots & skins" icon="◈" color={UI.pink} onPress={() => onNavigate('shop')} />
-        <NavTile label="WORLDS" sub="new modes" icon="◉" color={UI.cyan} onPress={() => onNavigate('modes')} />
+        <NavTile label="WORLDS" sub={`${profile.unlockedModes.length}/${MODES.length} open`} icon="◉" color={UI.cyan} onPress={() => onNavigate('modes')} />
+        <NavTile label="MISSIONS" sub={`${Math.max(0, profile.missionsDone - 3)} done`} icon="✦" color={UI.gold} onPress={() => onNavigate('missions')} />
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={styles.stats}>
@@ -108,15 +122,6 @@ export function MenuScreen({ profile, onNavigate }: Props) {
       </ScrollView>
 
       <Text style={[styles.credit, FONT]}>made with ♥ by quadcydle</Text>
-      <View style={styles.legalRow}>
-        <Pressable hitSlop={8} onPress={() => Linking.openURL(`${SITE_URL}/privacy`)}>
-          <Text style={[styles.legalLink, FONT]}>Privacy</Text>
-        </Pressable>
-        <Text style={[styles.legalDot, FONT]}>·</Text>
-        <Pressable hitSlop={8} onPress={() => Linking.openURL(`${SITE_URL}/terms`)}>
-          <Text style={[styles.legalLink, FONT]}>Terms</Text>
-        </Pressable>
-      </View>
     </View>
   );
 }
@@ -143,6 +148,12 @@ function Stat({ label, value }: { label: string; value: number | string }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: UI.bg, paddingTop: COMPACT ? 44 : 60, paddingHorizontal: 24 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  gear: { width: 38, height: 38, borderRadius: 19, backgroundColor: UI.card, borderWidth: 1, borderColor: UI.line, alignItems: 'center', justifyContent: 'center' },
+  gearText: { color: UI.text, fontSize: 18 },
+  daily: { marginTop: 14, backgroundColor: UI.gold, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 18, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  dailyTitle: { color: UI.bg, fontWeight: 'bold', fontSize: 12, letterSpacing: 1 },
+  dailyCta: { color: UI.bg, fontWeight: 'bold', fontSize: 14, letterSpacing: 1 },
   title: { fontSize: 26, fontWeight: 'bold', letterSpacing: 3, color: UI.text },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: COMPACT ? 170 : 230 },
   halo: { position: 'absolute', width: COMPACT ? 170 : 230, height: COMPACT ? 170 : 230, borderRadius: 115 },
@@ -151,17 +162,14 @@ const styles = StyleSheet.create({
   playBtn: { backgroundColor: UI.primary, borderRadius: 26, paddingVertical: COMPACT ? 16 : 22, alignItems: 'center', marginBottom: 16 },
   playText: { color: '#fff', fontSize: 24, fontWeight: 'bold', letterSpacing: 4 },
   playMode: { color: 'rgba(255,255,255,0.8)', fontSize: 11, letterSpacing: 3, marginTop: 4 },
-  row: { flexDirection: 'row', gap: 14, marginBottom: 16 },
+  row: { flexDirection: 'row', gap: 10, marginBottom: 16 },
   tile: { flex: 1, backgroundColor: UI.card, borderWidth: 1, borderColor: UI.line, borderRadius: 22, paddingVertical: COMPACT ? 12 : 18, alignItems: 'center', ...SHADOW_SM },
   tileIcon: { fontSize: 24 },
-  tileLabel: { fontSize: 16, fontWeight: 'bold', letterSpacing: 2, color: UI.text, marginTop: 6 },
+  tileLabel: { fontSize: 14, fontWeight: 'bold', letterSpacing: 2, color: UI.text, marginTop: 6 },
   tileSub: { fontSize: 10, letterSpacing: 1, color: UI.dim, marginTop: 2 },
   stats: { gap: 10, paddingBottom: 14, paddingTop: 2 },
   stat: { backgroundColor: UI.bgSoft, borderWidth: 1, borderColor: UI.line, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center', minWidth: 72 },
   statValue: { fontSize: 17, fontWeight: 'bold', color: UI.text },
   statLabel: { fontSize: 9, letterSpacing: 2, color: UI.dim, marginTop: 2 },
-  credit: { textAlign: 'center', fontSize: 10, letterSpacing: 1, color: UI.dim, opacity: 0.7, paddingBottom: 6 },
-  legalRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, paddingBottom: 18 },
-  legalLink: { fontSize: 10, letterSpacing: 1, color: UI.dim, opacity: 0.8, textDecorationLine: 'underline' },
-  legalDot: { fontSize: 10, color: UI.dim },
+  credit: { textAlign: 'center', fontSize: 10, letterSpacing: 1, color: UI.dim, opacity: 0.7, paddingBottom: 18 },
 });

@@ -259,6 +259,60 @@ export const METEOR: PixelMatrix = outlined([
   '.XXXXX..AA..........',
 ]);
 
+// fire vent (flush with the ground; safe until it erupts)
+export const VENT: PixelMatrix = outlined([
+  'XXXXXXXXXXXXXXXX',
+  'XDDADDADDADDADDX',
+  'XDDADDADDADDADDX',
+  'XXXXXXXXXXXXXXXX',
+]);
+
+const FLAME_ROWS = [
+  '.....X......',
+  '....XX......',
+  '....XXX.....',
+  '...XXXX..X..',
+  '...XXXXX.X..',
+  '..XXXXAXXX..',
+  '..XXXAAXXXX.',
+  '.XXXXAAXXXX.',
+  '.XXXAAAAXXX.',
+  '.XXXAAAAXXXX',
+  'XXXAAAAAAXXX',
+  'XXXAAAAAAXXX',
+  'XXAAAAAAAAXX',
+  'XXAAAAAAAAXX',
+  'XXAAAAAAAAXX',
+  'XXXAAAAAAXXX',
+  'XXXAAAAAAXXX',
+  '.XXXAAAAXXX.',
+  '.XXXAAAAXXX.',
+  '..XXXAAXXX..',
+  '..XXXXXXXX..',
+  '...XXXXXX...',
+];
+export const FLAME_A: PixelMatrix = FLAME_ROWS;
+export const FLAME_B: PixelMatrix = FLAME_ROWS.map((r) => r.split('').reverse().join(''));
+
+const ICICLE_ROWS = [
+  'XXXXXXXX',
+  'XAAXXXXX',
+  '.XAXXXX.',
+  '.XAXXXX.',
+  '.XAXXXX.',
+  '..XAXX..',
+  '..XAXX..',
+  '..XAXX..',
+  '..XXXX..',
+  '...XX...',
+  '...XX...',
+  '...XX...',
+  '...XX...',
+  '...X....',
+];
+export const ICICLE: PixelMatrix = outlined(ICICLE_ROWS);
+export const ICE_SPIKE: PixelMatrix = outlined([...ICICLE_ROWS].reverse());
+
 export const CELL: PixelMatrix = [
   '..XXX..',
   '.XAAXX.',

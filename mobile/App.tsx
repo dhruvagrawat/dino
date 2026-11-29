@@ -1,59 +1,109 @@
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
-import * as Haptics from 'expo-haptics';
-import { MODES, RUNNERS, SKINS, UI } from './src/constants';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler, View } from 'react-native';
+import { DAILY_REWARDS, MODES, RUNNERS, SKINS, UI } from './src/constants';
+import { applySettings, haptic, play, preloadSounds, releaseAudio } from './src/feedback';
+import { applyRun, ensureMissions } from './src/missions';
 import { GameScreen } from './src/screens/GameScreen';
 import { MenuScreen } from './src/screens/MenuScreen';
+import { MissionsScreen } from './src/screens/MissionsScreen';
 import { ModesScreen } from './src/screens/ModesScreen';
+import { SettingsScreen } from './src/screens/SettingsScreen';
 import { ShopScreen } from './src/screens/ShopScreen';
 import { SplashScreen } from './src/screens/SplashScreen';
 import { DEFAULT_PROFILE, loadProfile, saveProfile } from './src/storage';
-import { ModeId, Profile, RunnerId, Screen, SkinId } from './src/types';
+import { ModeId, Profile, RunStats, RunnerId, Screen, Settings, SkinId } from './src/types';
+
+// local calendar dates, so the daily reward resets at the player's midnight
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => ymd(new Date());
+const yesterday = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return ymd(d);
+};
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('splash');
   const [profile, setProfile] = useState<Profile>(DEFAULT_PROFILE);
+  const profileRef = useRef(profile);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    preloadSounds();
     loadProfile().then((p) => {
-      setProfile(p);
+      const ready = ensureMissions(p);
+      profileRef.current = ready;
+      setProfile(ready);
+      applySettings(ready.settings);
       setLoaded(true);
     });
+    return releaseAudio;
   }, []);
 
-  const update = useCallback((mutator: (p: Profile) => Profile) => {
-    setProfile((prev) => {
-      const next = mutator(prev);
-      saveProfile(next);
-      return next;
+  // all profile writes go through here so the ref (read synchronously by the game) stays current
+  const commit = useCallback((next: Profile) => {
+    profileRef.current = next;
+    setProfile(next);
+    saveProfile(next);
+  }, []);
+  const update = useCallback((mutator: (p: Profile) => Profile) => commit(mutator(profileRef.current)), [commit]);
+
+  // Android back: sub-screens go back to the menu (the game screen handles its own)
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (screen === 'shop' || screen === 'modes' || screen === 'missions' || screen === 'settings') {
+        setScreen('menu');
+        return true;
+      }
+      return false;
     });
+    return () => sub.remove();
+  }, [screen]);
+
+  const navigate = useCallback((s: Screen) => {
+    play('click');
+    setScreen(s);
   }, []);
 
   const handleRunEnd = useCallback(
-    (score: number, earned: number, cells: number) => {
-      update((p) => ({
+    (run: RunStats, earned: number) => {
+      const p = profileRef.current;
+      const withRun: Profile = {
         ...p,
         points: p.points + earned,
         totalRuns: p.totalRuns + 1,
-        totalScore: p.totalScore + score,
-        totalCoins: p.totalCoins + cells,
-        bestScores: { ...p.bestScores, [p.selectedMode]: Math.max(p.bestScores[p.selectedMode], score) },
-      }));
+        totalScore: p.totalScore + run.score,
+        totalCoins: p.totalCoins + run.cells,
+        totalNearMisses: p.totalNearMisses + run.nearMisses,
+        bestScores: { ...p.bestScores, [run.mode]: Math.max(p.bestScores[run.mode], run.score) },
+      };
+      const { profile: next, completed } = applyRun(withRun, run);
+      commit(next);
+      return completed;
     },
-    [update]
+    [commit]
+  );
+
+  const spend = useCallback(
+    (cost: number) => {
+      const p = profileRef.current;
+      if (p.points < cost) return false;
+      commit({ ...p, points: p.points - cost });
+      return true;
+    },
+    [commit]
   );
 
   const buy = useCallback(
     (cost: number, apply: (p: Profile) => Profile) => {
-      update((p) => {
-        if (p.points < cost) return p;
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-        return apply({ ...p, points: p.points - cost });
-      });
+      const p = profileRef.current;
+      if (p.points < cost) return;
+      play('reward');
+      haptic.success();
+      commit(ensureMissions(apply({ ...p, points: p.points - cost })));
     },
-    [update]
+    [commit]
   );
 
   const buyRunner = (id: RunnerId) => {
@@ -70,8 +120,32 @@ export default function App() {
   };
 
   const select = (patch: Partial<Profile>) => {
-    Haptics.selectionAsync().catch(() => {});
+    play('click');
+    haptic.tap();
     update((p) => ({ ...p, ...patch }));
+  };
+
+  const dailyAvailable = loaded && profile.lastDaily !== today();
+  const streakDay = profile.lastDaily === yesterday() ? profile.dailyStreak + 1 : 1;
+  const dailyReward = DAILY_REWARDS[Math.min(streakDay, DAILY_REWARDS.length) - 1];
+  const claimDaily = () => {
+    if (!dailyAvailable) return;
+    play('reward');
+    haptic.success();
+    update((p) => ({ ...p, points: p.points + dailyReward, lastDaily: today(), dailyStreak: streakDay }));
+  };
+
+  const changeSettings = (patch: Partial<Settings>) => {
+    const settings = { ...profileRef.current.settings, ...patch };
+    applySettings(settings);
+    haptic.tap();
+    update((p) => ({ ...p, settings }));
+    play('click');
+  };
+
+  const resetProgress = () => {
+    const fresh = ensureMissions({ ...DEFAULT_PROFILE, settings: profileRef.current.settings });
+    commit(fresh);
   };
 
   if (screen === 'splash' || !loaded) {
@@ -85,20 +159,28 @@ export default function App() {
 
   return (
     <View style={{ flex: 1, backgroundColor: UI.bg }}>
-      <StatusBar style="light" />
-      {screen === 'menu' && <MenuScreen profile={profile} onNavigate={setScreen} />}
+      <StatusBar style="light" hidden={screen === 'game'} />
+      {screen === 'menu' && (
+        <MenuScreen
+          profile={profile}
+          onNavigate={navigate}
+          daily={dailyAvailable ? { day: streakDay, reward: dailyReward } : null}
+          onClaimDaily={claimDaily}
+        />
+      )}
       {screen === 'game' && (
         <GameScreen
           key={`${profile.selectedRunner}-${profile.selectedSkin}-${profile.selectedMode}`}
           profile={profile}
           onRunEnd={handleRunEnd}
+          onSpend={spend}
           onExit={() => setScreen('menu')}
         />
       )}
       {screen === 'shop' && (
         <ShopScreen
           profile={profile}
-          onBack={() => setScreen('menu')}
+          onBack={() => navigate('menu')}
           onBuyRunner={buyRunner}
           onSelectRunner={(id) => select({ selectedRunner: id })}
           onBuySkin={buySkin}
@@ -106,12 +188,11 @@ export default function App() {
         />
       )}
       {screen === 'modes' && (
-        <ModesScreen
-          profile={profile}
-          onBack={() => setScreen('menu')}
-          onBuyMode={buyMode}
-          onSelectMode={(id) => select({ selectedMode: id })}
-        />
+        <ModesScreen profile={profile} onBack={() => navigate('menu')} onBuyMode={buyMode} onSelectMode={(id) => select({ selectedMode: id })} />
+      )}
+      {screen === 'missions' && <MissionsScreen profile={profile} onBack={() => navigate('menu')} />}
+      {screen === 'settings' && (
+        <SettingsScreen profile={profile} onBack={() => navigate('menu')} onChange={changeSettings} onResetProgress={resetProgress} />
       )}
     </View>
   );

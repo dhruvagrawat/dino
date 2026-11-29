@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PointsBadge } from '../components/PointsBadge';
-import { CITY_NIGHT, FONT, MODES, ORBIT, OVERDRIVE, SHADOW, UI } from '../constants';
+import { CITY_NIGHT, FONT, FORGE, MODES, ORBIT, OVERDRIVE, SHADOW, SKY, UI } from '../constants';
 import { ModeId, Profile } from '../types';
 
 interface Props {
@@ -15,6 +15,9 @@ const MODE_VISUAL: Record<ModeId, { top: string; bottom: string; accent: string;
   classic: { top: CITY_NIGHT.skyTop, bottom: CITY_NIGHT.skyBottom, accent: UI.cyan, icon: '▦' },
   frenzy: { top: '#5a1d52', bottom: OVERDRIVE.skyTop, accent: OVERDRIVE.groundLine, icon: '⚡' },
   moon: { top: ORBIT.skyTop, bottom: ORBIT.skyBottom, accent: ORBIT.groundLine, icon: '☾' },
+  lava: { top: FORGE.skyTop, bottom: FORGE.skyBottom, accent: FORGE.groundLine, icon: '♨' },
+  frost: { top: '#1d4f8f', bottom: '#4f8fd6', accent: '#bfe3ff', icon: '❄' },
+  sky: { top: '#2a63b8', bottom: '#d46aa8', accent: SKY.groundLine, icon: '☁' },
 };
 
 export function ModesScreen({ profile, onBack, onBuyMode, onSelectMode }: Props) {
@@ -50,6 +53,7 @@ export function ModesScreen({ profile, onBack, onBuyMode, onSelectMode }: Props)
                 )}
               </View>
               <Text style={[styles.tagline, FONT]}>{m.tagline}</Text>
+              <Text style={[styles.hazard, FONT, { color: v.accent }]}>⚠ {m.hazardHint}</Text>
               {selected ? (
                 <View style={[styles.btn, { backgroundColor: v.accent }]}>
                   <Text style={[styles.btnText, FONT, { color: UI.bg }]}>✓ SELECTED</Text>
@@ -91,7 +95,8 @@ const styles = StyleSheet.create({
   best: { fontSize: 11, letterSpacing: 1, color: 'rgba(255,255,255,0.65)', marginTop: 2 },
   mult: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
   multText: { color: UI.bg, fontWeight: 'bold', fontSize: 14 },
-  tagline: { fontSize: 13, color: 'rgba(255,255,255,0.85)', lineHeight: 18, marginBottom: 14 },
+  tagline: { fontSize: 13, color: 'rgba(255,255,255,0.85)', lineHeight: 18, marginBottom: 8 },
+  hazard: { fontSize: 11, fontWeight: 'bold', letterSpacing: 1, marginBottom: 14 },
   btn: { paddingVertical: 14, borderRadius: 14, alignItems: 'center' },
   btnOutline: { backgroundColor: 'rgba(15,12,36,0.35)', borderWidth: 2 },
   btnText: { fontWeight: 'bold', fontSize: 14, letterSpacing: 2 },

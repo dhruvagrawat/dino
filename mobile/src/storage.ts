@@ -9,13 +9,19 @@ export const DEFAULT_PROFILE: Profile = {
   totalRuns: 0,
   totalScore: 0,
   totalCoins: 0,
-  bestScores: { classic: 0, frenzy: 0, moon: 0 },
+  totalNearMisses: 0,
+  bestScores: { classic: 0, frenzy: 0, moon: 0, lava: 0, frost: 0, sky: 0 },
   unlockedRunners: ['volt'],
   unlockedSkins: ['classic'],
   unlockedModes: ['classic'],
   selectedRunner: 'volt',
   selectedSkin: 'classic',
   selectedMode: 'classic',
+  settings: { sound: true, music: true, haptics: true, lowEffects: false },
+  missions: [],
+  missionsDone: 0,
+  lastDaily: '',
+  dailyStreak: 0,
 };
 
 // v1-3 saves stored characters under older ids; map them to the new bots.
@@ -38,6 +44,7 @@ export async function loadProfile(): Promise<Profile> {
       unlockedRunners,
       selectedRunner: toRunner(parsed.selectedRunner ?? selectedDino ?? 'volt'),
       bestScores: { ...DEFAULT_PROFILE.bestScores, ...(parsed.bestScores ?? {}) },
+      settings: { ...DEFAULT_PROFILE.settings, ...(parsed.settings ?? {}) },
     };
   } catch {
     return { ...DEFAULT_PROFILE };

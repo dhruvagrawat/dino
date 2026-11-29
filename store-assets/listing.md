@@ -59,10 +59,16 @@ Tap to hop, hold to jump higher, and duck under patrol drones. Leap traffic cone
 • 2× Score doubles your distance points
 • Chain close calls for a growing bonus multiplier
 
-🌆 THREE NEON WORLDS
+🌆 SIX WORLDS, EACH WITH ITS OWN DANGER
 • Neon City: rooftops that fade from day into a glowing neon night
 • Overdrive: a sunset highway at blazing speed, with 2× points
 • Orbit: low gravity and flying meteors in deep space, with 1.5× points
+• Lava Forge: fire vents erupt as you approach, with 2× points
+• Frost Peak: icicles drop from the sky, with 2× points
+• Sky Bridge: leap the gaps in a highway above the clouds, with 2.5× points
+
+🎯 MISSIONS & DAILY BONUS
+Always three missions to chase, plus a daily bonus that grows with your streak. Crashed? Revive once per run and keep going.
 
 🎨 FIVE PAINT JOBS
 Core, Toxic, Sunset, Frost and Gold. Spend the points you earn to customise your bot.
@@ -81,6 +87,17 @@ Made with ♥ by Quadcydle.
 ---
 
 ## Release notes / "What's new" (Play, ≤500 chars)
+
+**v4.1.0**
+```
+Bigger and better! 🤖
+• 3 new worlds: Lava Forge, Frost Peak and Sky Bridge
+• Missions, daily bonus streaks and a revive
+• Chiptune sound effects and music
+• Swipe down to duck, two-thumb controls, 3-2-1 countdown
+• Auto-pause, back button support and a settings screen
+Still 100% offline, no ads.
+```
 
 **v4.0.0**
 ```

@@ -2,6 +2,7 @@ import { ModeDef, ModeId, RunnerDef, SkinDef } from './types';
 
 export const APP_NAME = 'VOLTBOT';
 export const TAGLINE = 'jump • dash • glow';
+export const APP_VERSION = '4.1.0'; // keep in step with app.json
 export const SITE_URL = 'https://dino.dhruvagrawat.com';
 
 export const RUNNERS: RunnerDef[] = [
@@ -43,45 +44,108 @@ export const SKINS: SkinDef[] = [
   { id: 'gold', name: 'GOLD', cost: 2000, body: '#ffc933', accent: '#ff5fd2' },
 ];
 
+const WORLD_DEFAULTS = {
+  hazard: 'none',
+  scenery: 'city',
+  weather: 'none',
+  dayNight: false,
+  sunStripes: false,
+  planetRing: false,
+  gravityMult: 1,
+  spawnGapMult: 1,
+} as const;
+
 export const MODES: ModeDef[] = [
   {
+    ...WORLD_DEFAULTS,
     id: 'classic',
     name: 'NEON CITY',
     cost: 0,
     tagline: 'Race across the rooftops as day fades into a neon night.',
+    hazardHint: 'Cones, crates & patrol drones',
     speedStart: 300,
     speedMax: 700,
     speedPerScore: 0.45,
-    gravityMult: 1,
     pointsMult: 1,
-    spawnGapMult: 1,
-    meteors: false,
+    dayNight: true,
   },
   {
+    ...WORLD_DEFAULTS,
     id: 'frenzy',
     name: 'OVERDRIVE',
     cost: 1000,
     tagline: 'Sunset highway at blazing speed. Tighter gaps, 2x points.',
+    hazardHint: 'Everything, faster',
     speedStart: 430,
     speedMax: 940,
     speedPerScore: 0.7,
-    gravityMult: 1,
     pointsMult: 2,
     spawnGapMult: 0.82,
-    meteors: false,
+    weather: 'streaks',
+    sunStripes: true,
   },
   {
+    ...WORLD_DEFAULTS,
     id: 'moon',
     name: 'ORBIT',
     cost: 2000,
     tagline: 'Low gravity in deep space. Dodge meteors for 1.5x points.',
+    hazardHint: 'Meteors fly in at three heights',
     speedStart: 320,
     speedMax: 720,
     speedPerScore: 0.5,
     gravityMult: 0.45,
     pointsMult: 1.5,
     spawnGapMult: 1.25,
-    meteors: true,
+    hazard: 'meteors',
+    scenery: 'hills',
+    planetRing: true,
+  },
+  {
+    ...WORLD_DEFAULTS,
+    id: 'lava',
+    name: 'LAVA FORGE',
+    cost: 2500,
+    tagline: 'A molten factory floor. Vents erupt as you approach. 2x points.',
+    hazardHint: 'Fire vents erupt — jump the flames',
+    speedStart: 340,
+    speedMax: 780,
+    speedPerScore: 0.5,
+    pointsMult: 2,
+    spawnGapMult: 1.05,
+    hazard: 'geysers',
+    weather: 'embers',
+  },
+  {
+    ...WORLD_DEFAULTS,
+    id: 'frost',
+    name: 'FROST PEAK',
+    cost: 3500,
+    tagline: 'Icy summit run. Watch the shadows: icicles drop from above. 2x points.',
+    hazardHint: 'Falling icicles — follow the shadow',
+    speedStart: 330,
+    speedMax: 760,
+    speedPerScore: 0.5,
+    pointsMult: 2,
+    spawnGapMult: 1.1,
+    hazard: 'icicles',
+    scenery: 'peaks',
+    weather: 'snow',
+  },
+  {
+    ...WORLD_DEFAULTS,
+    id: 'sky',
+    name: 'SKY BRIDGE',
+    cost: 5000,
+    tagline: 'A broken highway above the clouds. Mind the gaps! 2.5x points.',
+    hazardHint: 'Gaps in the road — fall and it is over',
+    speedStart: 340,
+    speedMax: 780,
+    speedPerScore: 0.5,
+    pointsMult: 2.5,
+    spawnGapMult: 1.1,
+    hazard: 'pits',
+    scenery: 'clouds',
   },
 ];
 
@@ -99,6 +163,8 @@ export const PIXEL = 3.2; // sprite pixel size in dp
 // economy
 export const COIN_VALUE = 5; // points per energy cell
 export const POWER_DURATION = 7; // seconds
+export const REVIVE_COST = 150; // points for one continue per run
+export const DAILY_REWARDS = [50, 75, 100, 150, 200, 250, 400]; // by streak day
 
 // app-wide UI palette (dark neon)
 export const UI = {
@@ -199,10 +265,61 @@ export const ORBIT: Theme = {
   starAlpha: 1,
 };
 
+export const FORGE: Theme = {
+  skyTop: '#140404',
+  skyBottom: '#6e1a0c',
+  sun: '#ff7b2e',
+  far: '#2e0b0b',
+  near: '#4a130e',
+  window: '#ff9a3c',
+  ground: '#1c0b08',
+  groundLine: '#ff6a1f',
+  grid: '#3a1610',
+  text: '#ffffff',
+  obstacle: '#7d8199',
+  obstacleAccent: '#ff6a1f',
+  starAlpha: 0,
+};
+
+export const FROST: Theme = {
+  skyTop: '#6eaef5',
+  skyBottom: '#e3f1ff',
+  sun: '#ffffff',
+  far: '#c2d9f2',
+  near: '#93b9e4',
+  window: '#ffffff',
+  ground: '#dcebfb',
+  groundLine: '#4f9cf2',
+  grid: '#bdd5ef',
+  text: '#14304f',
+  obstacle: '#2f7de1',
+  obstacleAccent: '#ffffff',
+  starAlpha: 0,
+};
+
+export const SKY: Theme = {
+  skyTop: '#3f95f5',
+  skyBottom: '#ffe0f1',
+  sun: '#fff6c2',
+  far: '#ffffff',
+  near: '#ffd1ea',
+  window: '#ffffff',
+  ground: '#3b3f6b',
+  groundLine: '#ffd84f',
+  grid: '#4d5285',
+  text: '#1b1640',
+  obstacle: '#ff4f7b',
+  obstacleAccent: '#ffe14f',
+  starAlpha: 0,
+};
+
 export const MODE_THEME: Record<ModeId, Theme> = {
   classic: CITY_DAY,
   frenzy: OVERDRIVE,
   moon: ORBIT,
+  lava: FORGE,
+  frost: FROST,
+  sky: SKY,
 };
 
 export const FONT = { fontFamily: 'monospace' as const };

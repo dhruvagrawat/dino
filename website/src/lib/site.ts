@@ -38,13 +38,13 @@ export const features = [
   },
   {
     icon: '🌆',
-    title: '3 neon worlds',
-    body: 'Neon City with a day-to-night cycle, sunset Overdrive (2× points) and low-gravity Orbit with meteors.',
+    title: '6 worlds',
+    body: 'Neon City, Overdrive, Orbit, plus Lava Forge (fire vents), Frost Peak (falling icicles) and Sky Bridge (gaps to leap).',
   },
   {
-    icon: '🎨',
-    title: '5 paint jobs',
-    body: 'Core, Toxic, Sunset, Frost and Gold — spend points to customise your bot.',
+    icon: '🎯',
+    title: 'Missions & daily bonus',
+    body: 'Always three missions to chase, a daily streak bonus, a revive, plus chiptune music and sound effects.',
   },
   {
     icon: '📴',
