@@ -2,12 +2,13 @@ import Image from "next/image";
 
 const shots = [
   { src: "/screenshots/01-home.jpg", label: "Pick your bot" },
-  { src: "/screenshots/02-play.jpg", label: "Neon City by day" },
-  { src: "/screenshots/03-night.jpg", label: "…and by night" },
-  { src: "/screenshots/04-overdrive.jpg", label: "Overdrive at 2× points" },
-  { src: "/screenshots/08-orbit.jpg", label: "Low-gravity Orbit" },
-  { src: "/screenshots/05-shop.jpg", label: "Unlock 4 bots" },
-  { src: "/screenshots/09-gameover.jpg", label: "Beat your best" },
+  { src: "/screenshots/02-city.jpg", label: "Neon City at night" },
+  { src: "/screenshots/03-lava.jpg", label: "Leap the Lava Forge flames" },
+  { src: "/screenshots/04-frost.jpg", label: "Dodge Frost Peak icicles" },
+  { src: "/screenshots/05-sky.jpg", label: "Jump the Sky Bridge gaps" },
+  { src: "/screenshots/06-overdrive.jpg", label: "Overdrive at 2× points" },
+  { src: "/screenshots/07-orbit.jpg", label: "Low-gravity Orbit" },
+  { src: "/screenshots/08-bots.jpg", label: "Unlock 4 bots" },
 ];
 
 export function ScreenshotGallery() {
