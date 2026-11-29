@@ -57,7 +57,8 @@ const DUCK_W = 140;
 const DUCK_H = 60;
 const DUCK_RIGHT = 22;
 const DUCK_BOTTOM = 44;
-const SWIPE_DUCK = 36; // px of downward swipe that turns a touch into a duck
+const SWIPE_DUCK = 36;
+const REACTION = 0.3; // seconds of breathing room between obstacles on top of a full jump // px of downward swipe that turns a touch into a duck
 
 type ObstacleKind = 'cone' | 'crates' | 'drone' | 'meteor' | 'geyser' | 'icicle' | 'pit';
 type PowerKind = 'magnet' | 'shield' | 'double';
@@ -308,6 +309,7 @@ export function GameScreen({ profile, onRunEnd, onSpend, onExit }: Props) {
   }, [burst, finalize, later, profile.points, setOverlay, skin.accent, skin.body, standSize.h, standSize.w]);
 
   const revive = useCallback(() => {
+    if (!g.current.dead || overlayRef.current !== 'offer') return; // ignore double taps
     if (!onSpend(REVIVE_COST)) return finalize();
     clearTimers();
     const s = g.current;
@@ -400,6 +402,9 @@ export function GameScreen({ profile, onRunEnd, onSpend, onExit }: Props) {
     haptic.tap();
     return true;
   }, [burst, maxParticles, mode.gravityMult, runner.ability, skin.accent, standSize.w]);
+
+  // how long a full jump keeps the bot in the air in this world
+  const airtime = (2 * Math.abs(JUMP_VELOCITY * (mode.gravityMult < 1 ? 0.78 : 1))) / (GRAVITY * mode.gravityMult);
 
   // main loop
   useEffect(() => {
@@ -543,14 +548,15 @@ export function GameScreen({ profile, onRunEnd, onSpend, onExit }: Props) {
       s.spawnCountdown -= s.speed * dt;
       s.powerCountdown -= s.speed * dt;
       if (s.spawnCountdown <= 0) {
-        const minGap = Math.max(250, s.speed * 0.55) * mode.spawnGapMult;
-        const maxGap = Math.max(430, s.speed * 1.05) * mode.spawnGapMult;
+        // Never closer than one full jump plus time to react, so every pattern can be cleared.
+        const minGap = Math.max(250, s.speed * (airtime + REACTION));
+        const maxGap = minGap + s.speed * 0.6 * mode.spawnGapMult;
         const gap = minGap + Math.random() * (maxGap - minGap);
         const placed = spawnObstacle(s.obstacles, s.distance, s.speed, mode.hazard);
         const first = placed[0];
         const lastO = placed[placed.length - 1];
         const afterX = lastO.x + lastO.w;
-        s.spawnCountdown = gap + (first.kind === 'pit' ? first.w : 0);
+        s.spawnCountdown = gap + (afterX - first.x); // measured from the back of a cluster or gap
         if (s.powerCountdown <= 0 && s.distance > 150) {
           s.powerCountdown = rand(2600, 5200);
           s.powers.push({ kind: pick(['magnet', 'shield', 'double'] as const), x: afterX + gap * 0.45, bottom: 64 });
@@ -720,7 +726,7 @@ export function GameScreen({ profile, onRunEnd, onSpend, onExit }: Props) {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [addText, burst, die, doJump, duckSize.h, duckSize.w, low, maxParticles, mode, runner.ability, skin.accent, standSize.h, standSize.w]);
+  }, [addText, airtime, burst, die, doJump, duckSize.h, duckSize.w, low, maxParticles, mode, runner.ability, skin.accent, standSize.h, standSize.w]);
 
   // ---------------------------------------------------------------- controls (multi-touch: jump and duck at once)
   const press = useCallback(() => {
@@ -1143,7 +1149,10 @@ function spawnObstacle(obstacles: Obstacle[], distance: number, speed: number, h
   } else if (distance > 150 && r < 0.62 && Math.random() < 0.5) {
     // flyers: low = jump, mid = duck, high = keep running
     const bottom = pick([8, 48, 92]);
-    placed.push(hazard === 'meteors' ? make('meteor', PX.METEOR, x, bottom, 1.35) : make('drone', PX.DRONE_UP, x, bottom, 1.15));
+    // faster than the road, so start further back: they reach the bot with normal spacing
+    const mult = hazard === 'meteors' ? 1.35 : 1.15;
+    const fx = x + (mult - 1) * (x - RUNNER_X);
+    placed.push(hazard === 'meteors' ? make('meteor', PX.METEOR, fx, bottom, mult) : make('drone', PX.DRONE_UP, fx, bottom, mult));
   } else if (distance > 80 && Math.random() < 0.4) {
     placed.push(make('crates', PX.CRATES, x, 0, 1));
   } else {

@@ -20,7 +20,7 @@ export function SettingsScreen({ profile, onBack, onChange, onResetProgress }: P
           <Text style={[styles.back, FONT]}>‹ BACK</Text>
         </Pressable>
         <Text style={[styles.title, FONT]}>SETTINGS</Text>
-        <View style={{ width: 60 }} />
+        <View style={{ width: 80 }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
@@ -82,7 +82,7 @@ function Toggle({ label, value, onChange, disabled, last }: { label: string; val
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: UI.bg, paddingTop: 60, paddingHorizontal: 20 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 },
-  back: { fontSize: 15, letterSpacing: 1, color: UI.dim, fontWeight: 'bold', width: 60 },
+  back: { fontSize: 15, letterSpacing: 1, color: UI.dim, fontWeight: 'bold', minWidth: 80 },
   title: { fontSize: 22, fontWeight: 'bold', letterSpacing: 3, color: UI.text },
   list: { gap: 14 },
   card: { backgroundColor: UI.card, borderWidth: 1, borderColor: UI.line, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6 },

@@ -106,15 +106,19 @@ export default function App() {
     [commit]
   );
 
+  // each buy re-checks ownership against the live profile, so a fast double tap can't charge twice
   const buyRunner = (id: RunnerId) => {
+    if (profileRef.current.unlockedRunners.includes(id)) return;
     const def = RUNNERS.find((d) => d.id === id)!;
     buy(def.cost, (p) => ({ ...p, unlockedRunners: [...p.unlockedRunners, id], selectedRunner: id }));
   };
   const buySkin = (id: SkinId) => {
+    if (profileRef.current.unlockedSkins.includes(id)) return;
     const def = SKINS.find((s) => s.id === id)!;
     buy(def.cost, (p) => ({ ...p, unlockedSkins: [...p.unlockedSkins, id], selectedSkin: id }));
   };
   const buyMode = (id: ModeId) => {
+    if (profileRef.current.unlockedModes.includes(id)) return;
     const def = MODES.find((m) => m.id === id)!;
     buy(def.cost, (p) => ({ ...p, unlockedModes: [...p.unlockedModes, id], selectedMode: id }));
   };
@@ -129,7 +133,7 @@ export default function App() {
   const streakDay = profile.lastDaily === yesterday() ? profile.dailyStreak + 1 : 1;
   const dailyReward = DAILY_REWARDS[Math.min(streakDay, DAILY_REWARDS.length) - 1];
   const claimDaily = () => {
-    if (!dailyAvailable) return;
+    if (profileRef.current.lastDaily === today()) return; // already claimed (also stops double taps)
     play('reward');
     haptic.success();
     update((p) => ({ ...p, points: p.points + dailyReward, lastDaily: today(), dailyStreak: streakDay }));
