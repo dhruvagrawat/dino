@@ -1,173 +1,210 @@
-import Link from "next/link";
-import { Header } from "@/components/Header";
+import { Crew } from "@/components/Crew";
+import { Counter, Effects } from "@/components/Effects";
 import { Footer } from "@/components/Footer";
-import { PixelBot } from "@/components/PixelBot";
-import { ScreenshotGallery } from "@/components/ScreenshotGallery";
-import { features, site } from "@/lib/site";
+import { Gallery } from "@/components/Gallery";
+import { Header } from "@/components/Header";
+import { HeroGame } from "@/components/HeroGame";
+import { HowTo } from "@/components/HowTo";
+import { Marquee } from "@/components/Marquee";
+import { Worlds } from "@/components/Worlds";
+import { site } from "@/lib/site";
+
+function SectionTitle({ kicker, jp, children }: { kicker: string; jp: string; children: React.ReactNode }) {
+  return (
+    <div className="mb-12 flex items-end justify-between gap-6">
+      <div>
+        <p className="font-display text-xs uppercase tracking-[0.4em] text-pink" data-reveal>
+          {kicker}
+        </p>
+        <h2 className="mt-3 font-display text-[clamp(2.2rem,6vw,5rem)] uppercase leading-[0.95] text-ink" data-reveal="wipe">
+          {children}
+        </h2>
+      </div>
+      <p className="hidden font-jp text-5xl leading-none text-white/10 sm:block" style={{ writingMode: "vertical-rl" }} aria-hidden>
+        {jp}
+      </p>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <>
+    <div className="crt">
+      <Effects />
       <Header />
 
-      {/* HERO */}
-      <section className="ground-grid relative overflow-hidden border-b border-black/5">
-        <div className="mx-auto flex max-w-5xl flex-col items-center px-5 py-20 text-center sm:py-28">
-          <span className="mb-7 grid place-items-center rounded-[2rem] bg-gradient-to-b from-[#2a1a5e] to-[#0f0c24] p-9 shadow-xl shadow-[#7c5cff]/30">
-            <PixelBot px={9} />
-          </span>
-          <h1 className="font-mono text-5xl font-extrabold tracking-tight text-[#1f2430] sm:text-7xl">
-            {site.name.toUpperCase()}
-          </h1>
-          <p className="mt-3 font-mono text-sm tracking-[0.3em] text-[#1f2430]/50 sm:text-base">
-            {site.tagline}
-          </p>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#1f2430]/70">
-            {site.description}
-          </p>
-          <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
-            <a
-              href="#download"
-              className="rounded-2xl bg-[#1f2430] px-8 py-4 text-base font-semibold text-white shadow-lg transition hover:opacity-90"
-            >
-              ▶ Get the app
-            </a>
-            <a
-              href={site.github}
-              target="_blank"
-              rel="noopener"
-              className="rounded-2xl border-2 border-[#1f2430]/15 px-8 py-4 text-base font-semibold text-[#1f2430] transition hover:border-[#1f2430]/40"
-            >
-              View source
-            </a>
-          </div>
-          <p className="mt-5 text-xs font-medium uppercase tracking-wider text-[#1f2430]/40">
-            Free · No ads · 100% offline
-          </p>
-        </div>
-      </section>
-
-      {/* FEATURES */}
-      <section id="features" className="mx-auto max-w-5xl px-5 py-20">
-        <h2 className="text-center font-mono text-2xl font-bold tracking-widest text-[#1f2430]">
-          WHAT&apos;S INSIDE
-        </h2>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f) => (
-            <div
-              key={f.title}
-              className="rounded-3xl border border-black/5 bg-white p-7 shadow-sm transition hover:shadow-md"
-            >
-              <div className="text-3xl">{f.icon}</div>
-              <h3 className="mt-4 text-lg font-bold text-[#1f2430]">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#1f2430]/65">{f.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SCREENSHOTS */}
-      <ScreenshotGallery />
-
-      {/* DOWNLOAD */}
-      <section id="download" className="border-y border-black/5 bg-[#7c5cff]/10">
-        <div className="mx-auto max-w-5xl px-5 py-20 text-center">
-          <h2 className="font-mono text-2xl font-bold tracking-widest text-[#1f2430]">GET {site.name.toUpperCase()}</h2>
-          <p className="mx-auto mt-3 max-w-md text-[#1f2430]/65">
-            Download the Android app now. Built with Expo &amp; React Native.
-          </p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a
-              href={site.apkUrl}
-              className="rounded-2xl bg-[#7c5cff] px-8 py-4 text-base font-semibold text-white shadow-lg shadow-[#7c5cff]/30 transition hover:opacity-90"
-            >
-              ⬇ Download APK (Android)
-            </a>
-            {site.playStoreUrl ? (
-              <a
-                href={site.playStoreUrl}
-                target="_blank"
-                rel="noopener"
-                className="rounded-2xl bg-[#1f2430] px-8 py-4 text-base font-semibold text-white shadow-lg transition hover:opacity-90"
-              >
-                ▶ Get it on Google Play
-              </a>
-            ) : (
-              <span className="rounded-2xl border-2 border-dashed border-[#1f2430]/25 px-8 py-4 text-base font-semibold text-[#1f2430]/50">
-                Google Play — coming soon
+      {/* HERO: a playable demo with the title on top */}
+      <section className="relative h-[100svh] min-h-[620px] overflow-hidden" aria-label="Voltbot">
+        <HeroGame>
+          <div className="absolute inset-x-0 top-[17%] px-5 sm:top-[19%] sm:px-10 lg:px-16">
+            <p className="font-jp text-sm tracking-[0.3em] text-cyan sm:text-base">インディーゲーム ✦ neon arcade runner</p>
+            <h1 className="mt-3 font-display text-[clamp(3.6rem,15vw,12rem)] leading-[0.85] text-ink" style={{ textShadow: "6px 6px 0 #000" }}>
+              <span className="glitch" data-text="VOLTBOT">
+                VOLT<span className="text-cyan">BOT</span>
               </span>
-            )}
+            </h1>
+            <p className="mt-4 font-display text-sm tracking-[0.4em] text-ink/80 sm:text-xl">jump · dash · glow</p>
+            <div className="pointer-events-auto mt-8 flex flex-wrap gap-3">
+              <a href="#download" className="arcade bg-gold text-sm text-bg">
+                ▶ get the game
+              </a>
+              <a href="#worlds" className="arcade bg-violet text-sm text-white">
+                explore 6 worlds ↓
+              </a>
+            </div>
           </div>
-          <p className="mx-auto mt-5 max-w-md text-xs text-[#1f2430]/45">
-            Android only · v{site.appVersion} · {site.apkSize}. After downloading, open the file and
-            allow installs from your browser when prompted (Settings → Install unknown apps).
+          <p className="absolute right-4 top-[18%] hidden font-jp text-4xl leading-none text-white/20 lg:block" style={{ writingMode: "vertical-rl" }} aria-hidden>
+            ボルトボット
           </p>
-        </div>
+        </HeroGame>
       </section>
 
-      {/* ABOUT / CONTACT */}
-      <section id="about" className="mx-auto max-w-5xl px-5 py-20">
-        <div className="grid gap-10 md:grid-cols-2">
+      <Marquee items={["jump", "dash", "glow", "6 worlds", "4 bots", "no ads", "no wifi", "100% offline"]} bg="#ffc933" fg="#0f0c24" tilt={-2} />
+
+      {/* MANIFESTO */}
+      <section className="relative mx-auto max-w-7xl px-5 py-28 sm:px-8">
+        <div className="grid gap-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
           <div>
-            <h2 className="font-mono text-2xl font-bold tracking-widest text-[#1f2430]">ABOUT</h2>
-            <p className="mt-5 leading-relaxed text-[#1f2430]/70">
-              {site.name} is an indie passion project by{" "}
-              <span className="font-semibold text-[#1f2430]">{site.author}</span> under the{" "}
-              <span className="font-semibold text-[#1f2430]">{site.studio}</span> label — an original
-              neon-arcade runner starring a squad of pixel robots, with unlockable bots, skins and
-              worlds. No tracking, no servers, just a fun runner that respects your privacy.
+            <p className="font-display text-xs uppercase tracking-[0.4em] text-pink" data-reveal>
+              the pitch
+            </p>
+            <h2 className="mt-4 font-display text-[clamp(2.4rem,6.5vw,5.5rem)] uppercase leading-[0.95]">
+              <span className="block" data-reveal="wipe">No ads.</span>
+              <span className="block text-cyan" data-reveal="wipe" style={{ ["--delay" as string]: ".12s" }}>No wifi.</span>
+              <span className="block text-pink" data-reveal="wipe" style={{ ["--delay" as string]: ".24s" }}>No data.</span>
+            </h2>
+            <p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/75" data-reveal style={{ ["--delay" as string]: ".3s" }}>
+              Just you, a tiny robot and a neon night that never ends. {site.name} is a pixel-art endless runner made by one
+              indie dev: tight controls, chiptune beats, close-call combos and six hand-built worlds, all running entirely on your
+              phone.
             </p>
           </div>
-          <div>
-            <h2 className="font-mono text-2xl font-bold tracking-widest text-[#1f2430]">CONTACT</h2>
-            <ul className="mt-5 space-y-3 text-[#1f2430]/75">
-              <li>
-                <span className="text-[#1f2430]/45">Email · </span>
-                <a className="font-medium underline hover:text-[#1f2430]" href={`mailto:${site.email}`}>
-                  {site.email}
-                </a>
-              </li>
-              <li>
-                <span className="text-[#1f2430]/45">Phone · </span>
-                <a className="font-medium underline hover:text-[#1f2430]" href={`tel:${site.phone}`}>
-                  {site.phone}
-                </a>
-              </li>
-              <li>
-                <span className="text-[#1f2430]/45">GitHub · </span>
-                <a
-                  className="font-medium underline hover:text-[#1f2430]"
-                  href={site.githubUser}
-                  target="_blank"
-                  rel="noopener"
-                >
-                  @dhruvagrawat
-                </a>
-              </li>
-              <li>
-                <span className="text-[#1f2430]/45">Based in · </span>
-                {site.location}
-              </li>
-            </ul>
-            <div className="mt-6 flex gap-3 text-sm">
-              <Link
-                href="/privacy"
-                className="rounded-full border border-black/10 px-4 py-2 font-medium text-[#1f2430]/70 hover:text-[#1f2430]"
-              >
-                Privacy Policy
-              </Link>
-              <Link
-                href="/terms"
-                className="rounded-full border border-black/10 px-4 py-2 font-medium text-[#1f2430]/70 hover:text-[#1f2430]"
-              >
-                Terms &amp; Conditions
-              </Link>
+          <div className="border-[3px] border-black bg-card p-6 font-display shadow-[10px_10px_0_#000]" data-reveal>
+            <p className="flex items-center justify-between text-[11px] uppercase tracking-widest text-dim">
+              <span>system status</span>
+              <span className="text-green-400">● online · offline</span>
+            </p>
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
+              {[
+                ["worlds", 6, "text-cyan"],
+                ["bots", 4, "text-pink"],
+                ["paint jobs", 5, "text-gold"],
+                ["power-ups", 3, "text-violet"],
+                ["ads", 0, "text-ink"],
+                ["data collected", 0, "text-ink"],
+              ].map(([label, n, color]) => (
+                <div key={label as string} className="border-l-4 border-line pl-3">
+                  <dd className={`text-5xl ${color}`}>
+                    <Counter to={n as number} />
+                  </dd>
+                  <dt className="mt-1 text-[10px] uppercase tracking-widest text-dim">{label}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {/* WORLDS: pinned horizontal ride */}
+      <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+        <SectionTitle kicker="the journey · scroll to travel →" jp="六つの世界">
+          six worlds.
+          <br />
+          <span className="outline-text text-cyan">no brakes.</span>
+        </SectionTitle>
+      </div>
+      <Worlds />
+
+      <Marquee items={["lava forge", "frost peak", "sky bridge", "overdrive", "orbit", "neon city"]} bg="#ff4fd8" fg="#0f0c24" tilt={2} reverse dur={34} />
+
+      {/* CREW: character select */}
+      <section id="crew" className="relative mx-auto max-w-7xl scroll-mt-20 px-5 py-28 sm:px-8">
+        <SectionTitle kicker="player select" jp="キャラ選択">
+          choose your
+          <br />
+          <span className="text-pink">bot</span>
+        </SectionTitle>
+        <Crew />
+      </section>
+
+      {/* HOW TO PLAY */}
+      <section id="how" className="relative scroll-mt-20 bg-[#0b0918] py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionTitle kicker="controls · learn in 5 seconds" jp="操作方法">
+            how to <span className="text-gold">play</span>
+          </SectionTitle>
+          <HowTo />
+          <div className="mt-14 grid gap-4 sm:grid-cols-3">
+            {[
+              ["⚡", "Energy cells", "Grab them in arcs over obstacles. Every cell is points."],
+              ["◆", "Power-ups", "Magnet, Shield and 2× Score. Catch the glowing boxes."],
+              ["✦", "Close calls", "Skim past danger for a bonus. Chain them for more."],
+            ].map(([icon, title, body], i) => (
+              <div key={title} className="flex gap-4 border-l-4 border-cyan bg-card/60 p-5" data-reveal style={{ ["--delay" as string]: `${i * 0.1}s` }}>
+                <span className="font-display text-2xl text-cyan">{icon}</span>
+                <div>
+                  <p className="font-display text-sm uppercase tracking-wider text-ink">{title}</p>
+                  <p className="mt-1 text-sm text-ink/70">{body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SCREENS */}
+      <section id="screens" className="relative scroll-mt-20 overflow-hidden py-28">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <SectionTitle kicker="real screenshots · v4.1" jp="スクショ">
+            from the <span className="text-cyan">road</span>
+          </SectionTitle>
+        </div>
+        <Gallery />
+      </section>
+
+      {/* DOWNLOAD */}
+      <section id="download" className="relative scroll-mt-20 overflow-hidden border-y-[3px] border-black bg-gradient-to-b from-[#2a1a5e] to-[#0f0c24] py-28">
+        <div className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(#2ee6d633 2px, transparent 2px), linear-gradient(90deg, #2ee6d633 2px, transparent 2px)", backgroundSize: "56px 56px", transform: "perspective(500px) rotateX(55deg) translateY(30%) scale(2)", transformOrigin: "bottom" }} />
+        <div className="relative mx-auto max-w-4xl px-5 text-center">
+          <p className="font-jp text-cyan">スタート</p>
+          <h2 className="mt-2 font-display text-[clamp(3rem,11vw,8rem)] leading-none text-ink" style={{ textShadow: "6px 6px 0 #000" }}>
+            press <span className="text-gold">start</span>
+            <span className="blink text-pink">_</span>
+          </h2>
+          <p className="mx-auto mt-6 max-w-lg text-lg text-ink/75">Free on Android. No account, no ads, no internet needed. Your progress lives on your phone.</p>
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <a href={site.apkUrl} className="arcade bg-cyan text-sm text-bg">
+              ⬇ download apk
+            </a>
+            {site.playStoreUrl ? (
+              <a href={site.playStoreUrl} target="_blank" rel="noopener" className="arcade bg-gold text-sm text-bg">
+                ▶ google play
+              </a>
+            ) : (
+              <span className="arcade cursor-default bg-card text-sm text-dim">google play · soon</span>
+            )}
+          </div>
+          <p className="mx-auto mt-6 max-w-md text-xs text-dim">
+            Android · v{site.appVersion} · {site.apkSize}. After downloading, open the file and allow installs from your browser when prompted.
+          </p>
+          <div className="mx-auto mt-14 grid max-w-2xl gap-3 text-left text-sm text-ink/75 sm:grid-cols-3">
+            <a className="border-2 border-line bg-bg/60 p-4 hover:border-cyan" href={`mailto:${site.email}`}>
+              <span className="block font-display text-[10px] uppercase tracking-widest text-dim">say hi</span>
+              {site.email}
+            </a>
+            <a className="border-2 border-line bg-bg/60 p-4 hover:border-cyan" href={site.githubUser} target="_blank" rel="noopener">
+              <span className="block font-display text-[10px] uppercase tracking-widest text-dim">github</span>
+              @dhruvagrawat
+            </a>
+            <div className="border-2 border-line bg-bg/60 p-4">
+              <span className="block font-display text-[10px] uppercase tracking-widest text-dim">made in</span>
+              {site.location}
             </div>
           </div>
         </div>
       </section>
 
       <Footer />
-    </>
+    </div>
   );
 }

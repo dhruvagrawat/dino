@@ -22,7 +22,7 @@ export const site = {
   primary: '#7c5cff',
   cyan: '#2ee6d6',
   dark: '#0f0c24',
-  lastUpdated: 'September 27, 2026',
+  lastUpdated: 'November 30, 2026',
 };
 
 export const features = [

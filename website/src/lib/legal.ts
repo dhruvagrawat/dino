@@ -4,7 +4,7 @@
 
 export const privacyHtml = `
 <h1>Privacy Policy</h1>
-<p>Last updated: September 27, 2026</p>
+<p>Last updated: November 30, 2026</p>
 <p>This Privacy Policy explains how the &quot;Voltbot&quot; mobile application (&quot;Voltbot&quot;, &quot;the app&quot;, &quot;the Service&quot;) handles information. Voltbot is developed and published by Dhruv Agarwat under the Quadcydle label (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;).</p>
 <p><strong>In short: Voltbot does not collect, store, or share any personal data. The game runs completely offline, has no accounts, no ads, and no analytics. Your game progress stays on your device and never reaches us or anyone else.</strong></p>
 
@@ -27,7 +27,7 @@ export const privacyHtml = `
 </ul>
 
 <h2>Permissions</h2>
-<p>Voltbot uses your device's vibration feature to provide haptic feedback during gameplay. This is used only to make the device vibrate and does not collect or transmit any information.</p>
+<p>Voltbot uses your device's vibration feature to provide haptic feedback during gameplay, and plays music and sound effects through your speaker. These are used only for gameplay feedback and do not collect or transmit any information. Voltbot never accesses your microphone, camera, contacts, location, photos or files.</p>
 
 <h2>Third-Party Services</h2>
 <p>Voltbot does not integrate any third-party advertising, analytics, or social networks. If you download Voltbot from the Google Play Store, your use of the Play Store itself is governed by Google's own Privacy Policy, which we do not control.</p>
@@ -49,7 +49,7 @@ export const privacyHtml = `
 
 export const termsHtml = `
 <h1>Terms and Conditions</h1>
-<p>Last updated: September 27, 2026</p>
+<p>Last updated: November 30, 2026</p>
 <p>Please read these Terms and Conditions (&quot;Terms&quot;) carefully before using the &quot;Voltbot&quot; mobile application (&quot;Voltbot&quot;, &quot;the app&quot;, &quot;the Service&quot;), developed and published by Dhruv Agarwat under the Quadcydle label (&quot;we&quot;, &quot;us&quot;, &quot;our&quot;). By downloading or using Voltbot, you agree to be bound by these Terms. If you do not agree, please do not use the app.</p>
 
 <h2>License to Use the App</h2>

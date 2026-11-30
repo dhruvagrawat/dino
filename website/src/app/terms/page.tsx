@@ -14,11 +14,11 @@ export default function TermsPage() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-12">
-        <Link href="/" className="text-sm font-medium text-[#1f2430]/60 hover:text-[#1f2430]">
+      <main className="crt mx-auto w-full max-w-3xl flex-1 px-5 pb-20 pt-28">
+        <Link href="/" className="font-display text-[11px] uppercase tracking-widest text-dim hover:text-cyan">
           ‹ Back to home
         </Link>
-        <article className="legal mt-6" dangerouslySetInnerHTML={{ __html: termsHtml }} />
+        <article className="legal mt-8 border-[3px] border-black bg-card p-6 shadow-[8px_8px_0_#000] sm:p-10" dangerouslySetInnerHTML={{ __html: termsHtml }} />
       </main>
       <Footer />
     </>
