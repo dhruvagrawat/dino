@@ -2,6 +2,10 @@
 
 An original, offline neon-arcade endless runner starring pixel robots, plus its marketing website.
 
+**[▶ Live: dino.dhruvagrawat.com](https://dino.dhruvagrawat.com)**
+
+<img src="docs/demo.gif" alt="Voltbot website" width="100%" />
+
 ```
 voltbot/
 ├── mobile/     # Expo + React Native + TypeScript game (the app)
